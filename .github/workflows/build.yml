@@ -1,0 +1,16 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  so:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          BIN=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin
+          F="-shared -fPIC -O2 -fno-exceptions -fno-rtti -nostdlib++ -Wl,-soname,libanalogWASD.so"
+          $BIN/aarch64-linux-android21-clang++ $F wasdanalog.cpp -o libanalogWASD64.so -llog -ldl
+          $BIN/armv7a-linux-androideabi21-clang++ $F -mthumb wasdanalog.cpp -o libanalogWASD32.so -llog -ldl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: analogWASD
+          path: "*.so"
